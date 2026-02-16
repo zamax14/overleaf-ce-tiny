@@ -1,0 +1,61 @@
+services:
+
+  sharelatex:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        OVERLEAF_VERSION: ${OVERLEAF_VERSION:-6.1.1}
+        PUID: ${PUID:-1000}
+        PGID: ${PGID:-1000}
+    container_name: sharelatex
+    restart: always
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    ports:
+      - "${OVERLEAF_LISTEN_IP:-0.0.0.0}:${OVERLEAF_PORT:-80}:80"
+    volumes:
+      - ${OVERLEAF_DATA_PATH:-./data/sharelatex}:/var/lib/overleaf
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      OVERLEAF_MONGO_URL: mongodb://mongo/sharelatex
+      OVERLEAF_REDIS_HOST: redis
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      GIT_BRIDGE_ENABLED: "false"
+      V1_HISTORY_URL: "http://sharelatex:3100/api"
+    env_file:
+      - .env
+    stop_grace_period: 60s
+    links:
+      - mongo
+      - redis
+
+  mongo:
+    image: mongo:${MONGO_VERSION:-8.0}
+    container_name: mongo
+    restart: always
+    command: --replSet overleaf
+    volumes:
+      - ${MONGO_DATA_PATH:-./data/mongo}:/data/db
+    expose:
+      - 27017
+    healthcheck:
+      test: |
+        echo 'try { rs.status() } catch (e) { rs.initiate({ _id: "overleaf", members: [{ _id: 0, host: "mongo:27017" }] }) }' | mongosh --quiet
+      interval: 10s
+      timeout: 10s
+      retries: 5
+
+  redis:
+    image: redis:${REDIS_VERSION:-7.4}
+    container_name: redis
+    restart: always
+    volumes:
+      - ${REDIS_DATA_PATH:-./data/redis}:/data
+    expose:
+      - 6379

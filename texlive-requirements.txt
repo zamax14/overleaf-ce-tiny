@@ -1,0 +1,17 @@
+# TexLive packages requirements for Overleaf
+# Usage: Install all with: docker exec -it sharelatex bash -c "cat texlive-requirements.txt | xargs tlmgr install"
+
+algorithms
+float
+subfig
+caption
+placeins
+dblfloatfix
+sttools
+cite
+makecell
+booktabs
+multirow
+siunitx
+xcolor
+times
