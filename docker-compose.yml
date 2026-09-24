@@ -39,6 +39,9 @@ services:
     image: mongo:${MONGO_VERSION:-8.0}
     container_name: mongo
     restart: always
+    # ponytail: el check de kernel >=6.19 de mongo (SERVER-121912) es por uname();
+    # UNAME26 lo evade. Quitar cuando salga un mongo que soporte el kernel.
+    entrypoint: ["setarch", "--uname-2.6", "docker-entrypoint.sh"]
     command: --replSet overleaf
     volumes:
       - ${MONGO_DATA_PATH:-./data/mongo}:/data/db
