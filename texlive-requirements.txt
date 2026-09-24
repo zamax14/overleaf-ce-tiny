@@ -1,17 +1,100 @@
-# TexLive packages requirements for Overleaf
-# Usage: Install all with: docker exec -it sharelatex bash -c "cat texlive-requirements.txt | xargs tlmgr install"
+# Paquetes TeX Live preinstalados en la imagen (se instalan durante el build).
+# Agregar uno: escribirlo acá y `docker compose build && docker compose up -d`.
+# Probar sin rebuild: docker exec sharelatex tlmgr install <paquete>
+# Buscar quién provee un .sty: docker exec sharelatex tlmgr search --global --file /foo.sty
 
-algorithms
+# --- Base LaTeX (bundles que arrastran bm, rotating, varioref, tabularx, multicol...)
+tools
+oberdiek
+etoolbox
+graphics
+graphics-cfg
+graphics-def
+psnfss
+
+# --- Español
+babel-spanish
+hyphen-spanish
+
+# --- Tipografía (cm-super evita fuentes Type3 bitmap con [T1]{fontenc} -> preview nítido)
+cm-super
+microtype
+times
+
+# --- Matemáticas
+amsmath
+amsfonts
+amscls
+mathtools
+cancel
+siunitx
+
+# --- Tablas
+booktabs
+multirow
+makecell
+colortbl
+threeparttable
+
+# --- Figuras y flotantes
 float
 subfig
 caption
+wrapfig
+adjustbox
 placeins
 dblfloatfix
 sttools
-cite
-makecell
-booktabs
-multirow
-siunitx
+pdfpages
+pdflscape
+epstopdf
+standalone
+
+# --- Gráficos (tikz vive dentro de pgf)
+pgf
+pgfplots
+pgfopts
+tcolorbox
 xcolor
-times
+
+# --- Estructura y maquetado
+fancyhdr
+titlesec
+tocloft
+setspace
+parskip
+lastpage
+appendix
+changepage
+ragged2e
+enumitem
+import
+subfiles
+
+# --- Referencias y bibliografía
+cleveref
+bookmark
+url
+cite
+natbib
+biblatex
+biber
+csquotes
+
+# --- Código y algoritmos
+listings
+minted
+fvextra
+upquote
+algorithms
+algorithm2e
+algorithmicx
+
+# --- Varios
+todonotes
+soul
+ulem
+acronym
+nomencl
+xstring
+lipsum
